@@ -1,0 +1,959 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==================================================
+% DERLEYİCİ: XeLaTeX
+% ==================================================
+
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+
+\usepackage[turkish,shorthands=off]{babel} % "=" kısayolu görsel boyutlarını bozmasın
+\usepackage{indentfirst} % Bölüm başlıklarından sonraki ilk paragrafı da girintiler
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.7cm,right=2.5cm]{geometry}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% ==================================================
+% SAYFA VE YAZI AYARLARI
+% ==================================================
+
+\setstretch{1.15}
+\setlength{\parindent}{0.3cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={LiDAR Destekli RRT* ile Mobil Robot Yol Planlama},
+    pdfauthor={Onur KARATAŞ}
+}
+
+% Ana başlıklar 12 punto
+\titleformat{\section}
+{\normalfont\bfseries\fontsize{12}{14}\selectfont}
+{\thesection.}{0.5em}{\MakeUppercase}
+
+% Alt başlıklar 11 punto
+\titleformat{\subsection}
+{\normalfont\bfseries\fontsize{11}{13}\selectfont}
+{\thesubsection.}{0.5em}{\MakeUppercase}
+
+\titleformat{\subsubsection}
+{\normalfont\bfseries\fontsize{11}{13}\selectfont}
+{\thesubsubsection.}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+% ==================================================
+% TABLO AYARLARI
+% ==================================================
+
+\renewcommand{\tablename}{TABLO}
+
+\captionsetup[table]{
+    position=top,
+    justification=raggedright,
+    singlelinecheck=false,
+    labelfont=bf,
+    textfont=normalfont,
+    labelsep=period
+}
+
+\captionsetup[figure]{
+    justification=centering,
+    labelfont=bf
+}
+
+% ==================================================
+% İÇİNDEKİLER AYARLARI
+% ==================================================
+
+\renewcommand{\contentsname}{İÇİNDEKİLER}
+
+% İçindekilerde satır aralıklarını sıkılaştır
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforesubsubsecskip}{0pt}
+\setlength{\cftparskip}{0pt}
+
+% Bütün içindekiler yazıları normal kalınlıkta
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont}
+\renewcommand{\cftsubsubsecfont}{\normalfont}
+\renewcommand{\cftsubsubsecpagefont}{\normalfont}
+
+% Ana ve alt başlıkların tamamında noktalı lider çizgisi
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% Sayfa numaralarının aynı dikey hizada görünmesi
+\setlength{\cftsecnumwidth}{1.6em}
+\setlength{\cftsubsecnumwidth}{2.2em}
+\setlength{\cftsubsubsecnumwidth}{2.8em}
+\setlength{\cftsecindent}{0em}
+\setlength{\cftsubsecindent}{1.1em}
+\setlength{\cftsubsubsecindent}{2.5em}
+\cftsetpnumwidth{2em}
+\renewcommand{\cftdotsep}{1.5}
+
+% ==================================================
+% SAYFA NUMARALARI
+% ==================================================
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% tableofcontents gibi plain sayfa stiline geçen sayfalarda da numara göster
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\setlist[itemize]{leftmargin=1.2cm,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.2cm,itemsep=2pt,topsep=3pt}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ==================================================
+% BELGE BAŞLANGICI
+% ==================================================
+
+\begin{document}
+\pagestyle{empty}
+\setcounter{page}{1}
+
+% ==================================================
+% 1. SAYFA - KAPAK
+% ==================================================
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{center}
+
+\vspace*{0.3cm} % kapağın dikey konumu
+
+% Üniversite logosu
+\IfFileExists{btu_logo.png}{%
+    \includegraphics[width=7cm]{btu_logo.png}%
+}{%
+    \fbox{\parbox[c][7cm][c]{7cm}{\centering btu\_logo.png\\yükleyiniz}}%
+}
+
+\vspace{0.5cm}
+
+{\bfseries\fontsize{14}{17}\selectfont
+BURSA TEKNİK ÜNİVERSİTESİ
+}
+
+\vspace{0.3cm}
+
+{\bfseries\fontsize{12}{15}\selectfont
+LİSANSÜSTÜ EĞİTİM ENSTİTÜSÜ
+}
+
+\vspace{0.3cm}
+
+
+\vspace{1cm}
+
+{\bfseries\fontsize{15}{19}\selectfont
+İKİ TEKERLEKLİ MOBİL ROBOTLARDA
+LiDAR DESTEKLİ RRT* ALGORİTMASI İLE
+STATİK VE DİNAMİK ENGELLER İÇEREN
+ORTAMLARDA YOL PLANLAMA VE
+ENGEL KAÇINMA
+}
+
+\vspace{0.9cm}
+
+{\fontsize{12}{15}\selectfont
+MOBİL ROBOTLAR DERSİ\\
+FİNAL PROJESİ
+}
+
+\vspace{0.9cm}
+
+{\bfseries\fontsize{12}{15}\selectfont
+HAZIRLAYAN
+}
+
+\vspace{0.3cm}
+
+{\fontsize{12}{15}\selectfont
+ONUR KARATAŞ
+}
+
+\vspace{0.7cm}
+
+{\bfseries\fontsize{12}{15}\selectfont
+DANIŞMAN / DERS SORUMLUSU
+}
+
+\vspace{0.3cm}
+
+{\fontsize{12}{15}\selectfont
+Dr. Öğr. Üyesi Oğuz MISIR
+}
+
+\vfill
+
+{\fontsize{12}{15}\selectfont
+BURSA\\
+2026
+}
+
+\end{center}
+\end{titlepage}
+
+% ==================================================
+% 2. SAYFA - İÇİNDEKİLER
+% ==================================================
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+\pagestyle{fancy}
+
+% Babel'in Türkçe başlık tanımını geçersiz kılmak için başlığı
+% doğrudan içindekiler komutundan hemen önce yeniden tanımla.
+{%
+\renewcommand{\contentsname}{\MakeUppercase{İçindekiler}}
+\setstretch{1.0}% İçindekiler satır aralığı normal
+\tableofcontents
+}
+
+\newpage
+
+% ==================================================
+% 3. SAYFA - ÖZET
+% ==================================================
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section*{Özet}
+\addcontentsline{toc}{section}{Özet}
+
+Bu çalışmada, iki tekerlekli diferansiyel sürüşlü bir mobil robotun statik ve dinamik engeller içeren bilinmeyen bir ortamda güvenli biçimde hareket edebilmesi amacıyla LiDAR destekli RRT* tabanlı bir yol planlama yöntemi geliştirilmiştir. Çalışmanın temel amacı, robotun başlangıçta tüm çevre haritasına sahip olmadığı bir senaryoda, çevresini sanal LiDAR sensörü aracılığıyla algılaması, algıladığı engelleri harita belleğine aktarması ve hedefe ulaşmak için uygun bir yol oluşturmasıdır.
+
+Geliştirilen simülasyonda 20 m $\times$ 20 m boyutlarında bir çalışma alanı oluşturulmuştur. Ortamda sabit engellerin yanı sıra kontrollü biçimde hareket eden üç dinamik engel bulunmaktadır. Robotun çevre algılaması 360 derecelik sanal LiDAR ile gerçekleştirilmiştir. Algılanan engeller, robotun iç haritasına işlenmiş ve yol planlama işlemi RRT* algoritması kullanılarak yapılmıştır. Oluşturulan yol, kısaltma ve yumuşatma işlemlerinden geçirilmiş; robotun yolu takip etmesi için Pure Pursuit tabanlı bir kontrol yaklaşımı uygulanmıştır.
+
+Dinamik engellerin robotun önündeki güzergâhı kapatması durumunda yol kontrol edilmekte ve gerekli koşullar sağlandığında yeniden planlama gerçekleştirilmektedir. Ayrıca robotun doğrusal ve açısal hızları ivme sınırlarıyla sınırlandırılmış, gerçek ortam haritası üzerinden gövde çarpışma kontrolü yapılmıştır.
+
+Simülasyon sonucunda robotun hedefe ulaştığı, yaklaşık 83,3 saniyelik simülasyon süresinde 32,9 m yol katettiği ve 9 kez yeniden planlama yaptığı gözlemlenmiştir. Çarpışma adımı sıfır olarak raporlanmıştır. Elde edilen sonuçlar, LiDAR tabanlı çevre algılama ile RRT* yol planlamasının dinamik engeller içeren simülasyon ortamında birlikte kullanılabileceğini göstermektedir.
+
+\vspace{0.4cm}
+
+\noindent
+\textbf{Anahtar Kelimeler:} Mobil robot, LiDAR, RRT*, yol planlama, dinamik engel, Pure Pursuit, çarpışma kontrolü.
+
+\newpage
+
+% ==================================================
+% 1. GİRİŞ
+% ==================================================
+
+\section{Giriş}
+
+Mobil robotların bilinmeyen ortamlarda güvenli biçimde hareket edebilmesi, robotik alanındaki önemli araştırma konularından biridir. Özellikle endüstriyel tesisler, depolar, lojistik alanları ve otonom taşıma sistemlerinde robotların çevrelerini algılayabilmesi, uygun hareket yolları oluşturabilmesi ve beklenmeyen engellere karşı tepki verebilmesi gerekmektedir.
+
+Bir mobil robotun hedef konuma ulaşabilmesi için öncelikle bulunduğu ortamı algılaması ve çevresindeki engelleri belirlemesi gerekir. Bu işlemde LiDAR gibi mesafe ölçüm sensörleri kullanılabilir. LiDAR sensörleri, çevreye gönderilen ışınların engellere çarpıp geri dönmesi prensibiyle mesafe bilgisi elde eder. Elde edilen ölçümler kullanılarak robotun çevresine ait bir harita oluşturulabilir.
+
+Yol planlama algoritmaları, başlangıç ve hedef konumları arasında engellerle çakışmayan bir güzergâh oluşturmayı amaçlar. RRT (Rapidly-exploring Random Tree) algoritması, örnekleme tabanlı bir yöntem olup özellikle karmaşık konfigürasyon uzaylarında kullanılmaktadır. RRT* algoritması ise RRT yöntemini geliştirerek bulunan yolun maliyetini iyileştirmeyi hedeflemektedir \cite{orthey2024}.
+
+Bu çalışmada, iki tekerlekli mobil robot için LiDAR destekli RRT* yol planlama sistemi MATLAB ortamında simüle edilmiştir. Robot başlangıçta ortamın tamamını bilmemekte, çevresini LiDAR ile tarayarak harita bilgisini güncellemektedir. Statik ve dinamik engellerin bulunduğu ortamda robotun hedefe ulaşması ve engeller karşısında yeniden planlama yapabilmesi incelenmiştir.
+
+\subsection{Çalışmanın amacı}
+
+Bu projenin temel amacı, bilinmeyen bir ortamda hareket eden diferansiyel sürüşlü mobil robotun LiDAR ölçümleriyle çevresini algılamasını ve RRT* algoritmasıyla güvenli bir yol oluşturmasını sağlamaktır.
+
+Bu kapsamda aşağıdaki işlemler gerçekleştirilmiştir:
+
+\begin{itemize}
+    \item İki tekerlekli mobil robotun MATLAB ortamında modellenmesi,
+    \item Statik ve dinamik engeller içeren bir simülasyon ortamının oluşturulması,
+    \item 360 derecelik sanal LiDAR ile çevre algılama yapılması,
+    \item LiDAR ölçümleriyle robotun harita belleğinin güncellenmesi,
+    \item RRT* algoritmasıyla yol planlaması yapılması,
+    \item Bulunan yolun kısaltılması ve yumuşatılması,
+    \item Pure Pursuit kontrol yöntemiyle yol takibi yapılması,
+    \item Engel algılandığında yeniden planlama gerçekleştirilmesi,
+    \item Robot gövdesi için çarpışma kontrolünün uygulanması.
+\end{itemize}
+
+\subsection{Çalışmanın kapsamı}
+
+Çalışma MATLAB tabanlı bir simülasyon uygulamasıdır. Fiziksel bir robot veya gerçek LiDAR donanımı kullanılmamıştır. Ortam, robot, sensör ve hareketli engeller yazılım içerisinde modellenmiştir.
+
+Bu nedenle elde edilen sonuçlar fiziksel sistem performansını değil, geliştirilen algoritmanın simülasyon ortamındaki davranışını göstermektedir.
+
+% ==================================================
+% 2. LİTERATÜR ARAŞTIRMASI
+% ==================================================
+
+\section{Literatür araştırması}
+
+Mobil robotlarda yol planlama, robotun başlangıç konumundan hedef konumuna engellerle çakışmadan ulaşmasını sağlayan temel araştırma konularından biridir. Liu ve arkadaşları, yol planlamayı çevre bilgisine göre küresel ve yerel planlama olarak ele almış; algoritmaları klasik, biyo-esinli ve yapay zekâ tabanlı yöntemler olarak sınıflandırmıştır \cite{liu2023}. Tang ve arkadaşları ise geleneksel ve geliştirilmiş algoritmaları inceleyerek birden fazla algoritmanın birlikte kullanılmasının tek algoritmaya göre daha iyi sonuç verdiğini belirtmiştir \cite{tang2025}.
+
+Orthey ve arkadaşları, örnekleme tabanlı hareket planlama algoritmalarını karşılaştırmalı olarak incelemiştir \cite{orthey2024}. Bu çalışmada RRT* algoritmasının tercih edilmesinin temel nedenlerinden biri, yeni düğümlerin eklenmesi sırasında daha düşük maliyetli bağlantıların değerlendirilmesine imkân sağlamasıdır.
+
+Borkar ve arkadaşları, tekerlekli mobil robotlarda kinematik analiz, yol planlama, engelden kaçınma, konumlandırma, haritalama ve yörünge takibi konularını incelemiştir \cite{borkar2023}. Bu projede sanal LiDAR ölçümleri kullanılarak bilinmeyen, boş ve dolu hücrelerden oluşan bir harita belleği oluşturulmuştur.
+
+Oluşturulan yolun robot tarafından takip edilmesi, hareket kontrolünün önemli bir aşamasıdır. Hung ve arkadaşları, otonom robotik araçlar için yol takip kontrol stratejilerini teori, simülasyon ve deneyler üzerinden incelemiştir \cite{hung2023}. Bu çalışmada RRT* tarafından oluşturulan yolun takip edilmesi amacıyla Pure Pursuit tabanlı kontrol yaklaşımı uygulanmıştır.
+
+Literatürdeki bu çalışmalar doğrultusunda projede çevre algılama, harita güncelleme, örnekleme tabanlı yol planlama ve yol takip kontrolü bir araya getirilmiştir.
+
+% ==================================================
+% 3. PROBLEM TANIMI
+% ==================================================
+
+\section{Problem tanımı}
+
+Bu projede ele alınan problem, başlangıçta ortamın tamamına ait harita bilgisine sahip olmayan iki tekerlekli mobil robotun, statik ve dinamik engeller bulunan bir ortamda belirlenen hedef konuma ulaşmasıdır.
+
+Robot, çevresindeki engelleri sanal LiDAR sensörüyle algılamaktadır. Algılanan veriler kullanılarak robotun harita belleği güncellenmektedir. RRT* algoritması, bu harita üzerinden başlangıç ve hedef noktaları arasında bir yol oluşturmaktadır.
+
+Ortamda bulunan hareketli engeller zaman içerisinde konum değiştirdiğinden, robotun daha önce oluşturduğu yol kullanılamaz hâle gelebilir. Bu durumda robotun önündeki yol kontrol edilmekte ve engel tespit edildiğinde yeni bir yol planlanmaktadır.
+
+\subsection{Çalışma ortamı}
+
+Simülasyon ortamı 20 m $\times$ 20 m boyutlarında oluşturulmuştur. Harita, planlama işlemi için 0,1 m çözünürlüğe sahip hücrelerden meydana gelmektedir. Görselleştirme amacıyla ayrıca 0,5 m boyutunda bloklar kullanılmıştır.
+
+Robotun başlangıç konumu $(2,2)$ m, hedef konumu ise $(18,18)$ m olarak belirlenmiştir. Ortamda dış duvarlar ve dokuz adet sabit dikdörtgen engel bulunmaktadır. Bunlara ek olarak üç adet hareketli engel tanımlanmıştır.
+
+\begin{table}[H]
+\centering
+\caption{Simülasyon ortamının genel özellikleri}
+\label{tab:environment}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Ortam genişliği & 20 m \\ \hline
+Ortam yüksekliği & 20 m \\ \hline
+Planlama haritası çözünürlüğü & 0,1 m \\ \hline
+Planlama haritası boyutu & 200 $\times$ 200 hücre \\ \hline
+Görselleştirme blok boyutu & 0,5 m \\ \hline
+Görselleştirme haritası & 40 $\times$ 40 blok \\ \hline
+Başlangıç konumu & (2, 2) m \\ \hline
+Hedef konumu & (18, 18) m \\ \hline
+Sabit engel sayısı & 9 adet iç engel ve dış duvarlar \\ \hline
+Dinamik engel sayısı & 3 adet \\ \hline
+\end{tabularx}
+\end{table}
+
+% ==================================================
+% 4. ROBOT MODELİ
+% ==================================================
+
+\section{İki tekerlekli mobil robot modeli}
+
+Çalışmada diferansiyel sürüş sistemine sahip iki tekerlekli mobil robot modeli kullanılmıştır. Bu robot türünde hareket, sağ ve sol tekerleklerin hızlarının ayrı ayrı kontrol edilmesiyle sağlanmaktadır. Diferansiyel sürüşlü mobil robotların kinematik modeli, robotun düzlemsel hareketini ifade etmek için kullanılmaktadır \cite{borkar2023}.
+
+Robotun düzlemsel konumu $x$ ve $y$ koordinatlarıyla, yönelimi ise $\theta$ açısıyla ifade edilmektedir. Robotun doğrusal hızı $v$, açısal hızı ise $\omega$ olarak tanımlanmıştır.
+
+Robotun kinematik modeli aşağıdaki denklemlerle ifade edilmektedir:
+
+\begin{equation}
+\dot{x}=v\cos(\theta)
+\end{equation}
+
+\begin{equation}
+\dot{y}=v\sin(\theta)
+\end{equation}
+
+\begin{equation}
+\dot{\theta}=\omega
+\end{equation}
+
+Diferansiyel sürüş sisteminde sağ ve sol tekerleklerin doğrusal hızları sırasıyla $v_R$ ve $v_L$ olarak tanımlanır. Tekerlekler arasındaki mesafe $L$ olmak üzere robotun doğrusal ve açısal hızları aşağıdaki şekilde hesaplanır:
+
+\begin{equation}
+v=\frac{v_R+v_L}{2}
+\end{equation}
+
+\begin{equation}
+\omega=\frac{v_R-v_L}{L}
+\end{equation}
+
+Simülasyonda robotun gövdesi dairesel bir alan olarak modellenmiştir. Robot yarıçapı 0,30 m olarak belirlenmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Mobil robot parametreleri}
+\label{tab:robot}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Robot tipi & Diferansiyel sürüşlü \\ \hline
+Robot yarıçapı & 0,30 m \\ \hline
+Tekerlekler arası mesafe & 0,40 m \\ \hline
+Maksimum doğrusal hız & 0,42 m/s \\ \hline
+Maksimum açısal hız & 1,20 rad/s \\ \hline
+Doğrusal ivme sınırı & 0,80 m/s$^2$ \\ \hline
+Açısal ivme sınırı & 2,50 rad/s$^2$ \\ \hline
+Kontrol zaman adımı & 0,1 s \\ \hline
+Başlangıç yönelimi & $\pi/4$ rad \\ \hline
+\end{tabularx}
+\end{table}
+
+% ==================================================
+% 5. LIDAR
+% ==================================================
+
+\section[LiDAR ile çevre algılama]{\NoCaseChange{LiDAR} ile çevre algılama}
+
+LiDAR (Light Detection and Ranging), çevrede bulunan nesnelerin mesafelerini ölçmek amacıyla kullanılan bir algılama teknolojisidir. Sensör, belirli açılarda ışınlar göndererek bu ışınların engellere ulaşma mesafelerini hesaplar. Robotik sistemlerde algılama ve haritalama, çevrenin modellenmesi için temel süreçler arasında yer almaktadır \cite{borkar2023}.
+
+Bu projede fiziksel bir LiDAR sensörü yerine MATLAB içerisinde sanal bir LiDAR modeli oluşturulmuştur. Sensör 360 derecelik tarama gerçekleştirmekte ve her tarama için 360 adet ışın kullanılmaktadır.
+
+Her ışın, gerçek ortam haritası üzerinde 0,05 m aralıklarla örneklenmektedir. Bir ışın herhangi bir engele ulaştığında ilk çarpışma noktası mesafe ölçümü olarak kaydedilmektedir. Ölçümlere 0,01 standart sapmalı Gauss gürültüsü eklenmektedir.
+
+\begin{table}[H]
+\centering
+\caption{Sanal LiDAR parametreleri}
+\label{tab:lidar}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Tarama açısı & 360$^\circ$ \\ \hline
+Işın sayısı & 360 \\ \hline
+Maksimum ölçüm mesafesi & 5 m \\ \hline
+Işın örnekleme aralığı & 0,05 m \\ \hline
+Ölçüm gürültüsü standart sapması & 0,01 m \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Harita güncelleme}
+
+Robotun harita belleği üç farklı hücre durumunu içermektedir:
+
+\begin{itemize}
+    \item Bilinmeyen hücre: Robot tarafından henüz gözlemlenmemiş alan.
+    \item Boş hücre: LiDAR ışınının geçtiği ve boş olduğu değerlendirilen alan.
+    \item Dolu hücre: LiDAR ölçümünde engel olarak algılanan alan.
+\end{itemize}
+
+Harita belleğinde bilinmeyen hücreler -1, boş hücreler 0 ve dolu hücreler 1 değeriyle temsil edilmektedir.
+
+LiDAR ışınının geçtiği bölgeler boş olarak işaretlenirken ışının engelle karşılaştığı bölge dolu olarak işaretlenmektedir. Böylece robot hareket ettikçe çevresine ait harita bilgisi güncellenmektedir.
+
+Kodda hareketli engellerin daha önce görüldüğü konumlarda oluşabilecek eski engel izlerini temizlemek amacıyla zaman tabanlı bir bellek mekanizması da bulunmaktadır. Altı saniyeden uzun süre yeniden görülmeyen ve hareketli olabileceği etiketlenen engel izleri harita belleğinden silinerek bilinmeyen duruma alınmaktadır.
+
+\subsection{Bilinmeyen alanların ele alınması}
+
+Yol planlama sırasında henüz gözlemlenmemiş hücreler iyimser biçimde boş kabul edilmektedir. Bu yaklaşım robotun keşfedilmemiş alanlarda da yol arayabilmesini sağlar.
+
+Ancak bilinmeyen alanların boş kabul edilmesi, gerçek ortamda henüz algılanmamış bir engelin bulunabileceği anlamına gelir. Bu nedenle robot hareket ettikçe LiDAR ölçümleriyle harita güncellenmekte ve mevcut yol yeniden kontrol edilmektedir.
+
+% ==================================================
+% 6. ENGEL MODELİ
+% ==================================================
+
+\section{Statik ve dinamik engel modeli}
+
+Simülasyon ortamında iki farklı engel türü kullanılmıştır. Bunlar sabit konumda bulunan statik engeller ve belirli koridorlarda hareket eden dinamik engellerdir.
+
+\subsection{Statik engeller}
+
+Statik engeller, simülasyon boyunca konum değiştirmeyen dikdörtgen bloklardan oluşturulmuştur. Ortamda dokuz adet iç engel ve sınırları oluşturan dış duvarlar bulunmaktadır.
+
+Engellerin konumları MATLAB kodunda blok koordinatları kullanılarak tanımlanmıştır. Robot bu engelleri başlangıçta bilmemekte, yalnızca LiDAR tarafından algılandıklarında harita belleğine aktarmaktadır.
+
+\subsection{Dinamik engeller}
+
+Simülasyonda üç adet hareketli engel kullanılmıştır. Her bir engel 1 m $\times$ 1 m boyutunda blok olarak modellenmiştir. Engeller tanımlanan sınırlar içerisinde yatay veya dikey doğrultuda ileri-geri hareket etmektedir.
+
+Dinamik engellerin hareket hızları aşağıdaki tabloda verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Dinamik engel parametreleri}
+\label{tab:dynamic}
+\begin{tabularx}{\textwidth}{|c|Y|Y|}
+\hline
+\textbf{Engel} & \textbf{Başlangıç konumu (m)} & \textbf{Hız (m/s)} \\ \hline
+1 & (12,5 ; 14,0) & 0,28 \\ \hline
+2 & (14,8 ; 9,0) & 0,28 \\ \hline
+3 & (5,5 ; 7,8) & 0,224 \\ \hline
+\end{tabularx}
+\end{table}
+
+Hareketli engellerin statik engellerle ve birbirleriyle çakışması önlenmektedir. Ayrıca engellerin robot gövdesine 1,35 m'den daha fazla yaklaşmasını engelleyen bir merkez mesafesi kontrolü uygulanmaktadır.
+
+Bu engellerin amacı robotun güzergâhını farklı bölgelerde keserek LiDAR algılama ve yeniden planlama mekanizmasının incelenmesini sağlamaktır.
+
+% ==================================================
+% 7. ENGEL ŞİŞİRME
+% ==================================================
+
+\section{Güvenlik payı ve engel şişirme}
+
+Yol planlama sırasında robotun yalnızca merkez noktasının engellere çarpmaması yeterli değildir. Robotun fiziksel gövdesinin de engellerden uzak kalması gerekir.
+
+Bu nedenle planlama haritasındaki engeller, robot yarıçapı ve ek güvenlik payı dikkate alınarak genişletilmektedir. Bu işlem engel şişirme olarak adlandırılmaktadır.
+
+Engel şişirme yarıçapı aşağıdaki şekilde hesaplanmaktadır:
+
+\begin{equation}
+R_{\text{infl}}=R_{\text{robot}}+d_{\text{güvenlik}}
+\end{equation}
+
+Bu çalışmada:
+
+\begin{equation}
+R_{\text{infl}}=0,30+0,35=0,65\text{ m}
+\end{equation}
+
+olarak belirlenmiştir.
+
+Engellerin şişirilmesi, robot merkezinin engellere fazla yaklaşmasını önlemek amacıyla kullanılmaktadır. Ayrıca yol üzerindeki iki nokta arasında çarpışma kontrolü yapılırken çizgi boyunca 0,05 m aralıklarla örnekleme gerçekleştirilmektedir.
+
+\begin{table}[H]
+\centering
+\caption{Engel şişirme parametreleri}
+\label{tab:inflation}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Robot yarıçapı & 0,30 m \\ \hline
+Ek güvenlik payı & 0,35 m \\ \hline
+Toplam şişirme yarıçapı & 0,65 m \\ \hline
+Çarpışma kontrol örnekleme aralığı & 0,05 m \\ \hline
+\end{tabularx}
+\end{table}
+
+% ==================================================
+% 8. RRT*
+% ==================================================
+
+\section{RRT* yol planlama algoritması}
+
+RRT* (Rapidly-exploring Random Tree Star), örnekleme tabanlı bir yol planlama algoritmasıdır. Algoritma, başlangıç noktasından başlayarak rastgele örnekler üzerinden bir ağaç yapısı oluşturur ve hedefe ulaşabilecek bağlantıları araştırır.
+
+RRT algoritmasından farklı olarak RRT*, yeni düğüm ekleme sırasında yakın komşuları değerlendirerek daha düşük maliyetli ebeveyn seçimi yapar. Ayrıca daha önce oluşturulmuş düğümler yeniden bağlanarak ağaç üzerindeki yol maliyetleri iyileştirilebilir \cite{orthey2024}.
+
+\subsection{Algoritmanın çalışma adımları}
+
+Bu projede RRT* algoritmasının çalışma süreci aşağıdaki adımlardan oluşmaktadır:
+
+\begin{enumerate}
+    \item Başlangıç noktası ağaç yapısının ilk düğümü olarak belirlenir.
+    \item Rastgele bir örnek nokta seçilir. Belirli olasılıkla doğrudan hedef noktası örneklenir.
+    \item Ağaç üzerindeki en yakın düğüm bulunur.
+    \item En yakın düğümden örnek noktaya doğru belirlenen adım uzunluğunda yeni düğüm oluşturulur.
+    \item Yeni düğümün engellerle çakışıp çakışmadığı kontrol edilir.
+    \item Belirlenen komşuluk yarıçapı içerisindeki düğümler değerlendirilir.
+    \item Yeni düğüm için en düşük maliyetli ebeveyn seçilir.
+    \item Uygun komşu düğümler yeniden bağlanarak maliyet iyileştirmesi yapılır.
+    \item Hedefe güvenli bağlantı bulunması durumunda yol oluşturulur.
+\end{enumerate}
+
+\subsection{Yol maliyeti}
+
+İki düğüm arasındaki mesafe Öklid uzaklığı kullanılarak hesaplanmaktadır:
+
+\begin{equation}
+d(p_i,p_j)=
+\sqrt{(x_j-x_i)^2+(y_j-y_i)^2}
+\end{equation}
+
+Bir düğümün toplam maliyeti, başlangıç düğümünden ilgili düğüme kadar olan bağlantı uzunluklarının toplamıdır:
+
+\begin{equation}
+J(n)=J(parent(n))+d(parent(n),n)
+\end{equation}
+
+Yeni düğüm için en düşük maliyetli ebeveyn seçilmekte ve uygun durumlarda komşu düğümler yeniden bağlanmaktadır.
+
+\subsection{RRT* parametreleri}
+
+MATLAB kodunda kullanılan temel RRT* parametreleri aşağıdaki tabloda verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{RRT* algoritması parametreleri}
+\label{tab:rrt}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Maksimum iterasyon sayısı & 2000 \\ \hline
+İlk yol bulunduktan sonraki ek iterasyon & 400 \\ \hline
+Adım uzunluğu & 0,60 m \\ \hline
+Yeniden bağlama yarıçapı & 1,20 m \\ \hline
+Hedef örnekleme olasılığı & 0,10 \\ \hline
+Planlama denemesi & En fazla 4 \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Yol kısaltma ve yumuşatma}
+
+RRT* algoritması sonucunda elde edilen yol, gereğinden fazla ara nokta içerebilir. Bu nedenle bulunan yol üzerinde kısaltma işlemi uygulanmaktadır.
+
+Kısaltma işleminde yol üzerindeki bir noktadan daha ileride bulunan başka bir noktaya doğrudan bağlantı kurulup kurulamayacağı kontrol edilir. İki nokta arasında engel bulunmuyorsa aradaki gereksiz noktalar kaldırılır.
+
+Daha sonra yol yumuşatma işlemi gerçekleştirilir. Yol yaklaşık 0,3 m aralıklarla sıklaştırılmakta ve ara noktalar komşu noktaların ortalamasına doğru kaydırılmaktadır. Bu işlem 30 iterasyon boyunca uygulanmaktadır. Yeni bağlantıların engellerle çakışmaması şartı korunmaktadır.
+
+% ==================================================
+% 9. YENİDEN PLANLAMA
+% ==================================================
+
+\section{Dinamik engel algılama ve yeniden planlama}
+
+Dinamik engellerin hareket etmesi, daha önce oluşturulan yolun zaman içerisinde kullanılamaz hâle gelmesine neden olabilir. Bu nedenle robotun önündeki yol belirli aralıklarla kontrol edilmektedir.
+
+Kodda robotun önündeki 3 m uzunluğundaki yol bölümü incelenmektedir. Yolun engelle kapandığı tespit edildiğinde engel kontrol sayacı artırılmaktadır. Art arda dört kontrolde yolun engelli bulunması durumunda yeniden planlama tetiklenmektedir.
+
+Gereksiz sıklıkta planlama yapılmasını önlemek amacıyla son planlamadan sonra en az 25 kontrol adımı geçmesi şartı uygulanmaktadır. Kontrol zaman adımı 0,1 saniye olduğundan bu süre 2,5 saniyeye karşılık gelmektedir.
+
+Yeni planlama sırasında robotun güncel konumu başlangıç noktası olarak alınmakta ve güncellenmiş harita üzerinden yeni bir RRT* yolu oluşturulmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Yeniden planlama parametreleri}
+\label{tab:replan}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Ön yol kontrol mesafesi & 3,0 m \\ \hline
+Yeniden planlama tetikleme sayısı & 4 ardışık kontrol \\ \hline
+Yeniden planlama bekleme adımı & 25 adım \\ \hline
+Kontrol zaman adımı & 0,1 s \\ \hline
+Hayalet engel izinin silinme süresi & 6 s \\ \hline
+Yol bulunamadığında yeniden deneme aralığı & 10 adım \\ \hline
+\end{tabularx}
+\end{table}
+
+Bu mekanizma, robotun engel algılaması sonrasında yeni bir yol aramasına imkân vermektedir. Bununla birlikte sistem, hareketli engellerin gelecekteki konumlarını tahmin etmemekte; algılanan güncel harita bilgisi üzerinden yeniden planlama yapmaktadır.
+
+% ==================================================
+% 10. PURE PURSUIT
+% ==================================================
+
+\section[Pure Pursuit yol takip kontrolü]{\NoCaseChange{PURE PURSUIT} yol takip kontrolü}
+
+RRT* algoritması tarafından oluşturulan yolun robot tarafından takip edilebilmesi için Pure Pursuit tabanlı bir kontrol yaklaşımı kullanılmıştır. Pure Pursuit algoritması, robotun mevcut konumunun önünde belirli bir bakış mesafesinde hedef nokta seçerek yol takibini gerçekleştirir.
+
+Bu çalışmada bakış mesafesi robotun doğrusal hızına bağlı olarak 0,80 m ile 1,20 m arasında sınırlandırılmıştır.
+
+Robot ile hedef nokta arasındaki yön hatası aşağıdaki şekilde hesaplanmaktadır:
+
+\begin{equation}
+\alpha=
+\operatorname{atan2}(y_t-y,x_t-x)-\theta
+\end{equation}
+
+Açı farkı $[-\pi,\pi]$ aralığına normalize edilmektedir.
+
+Normal yol takibinde açısal hız komutu, yön hatasına ve hedef noktanın uzaklığına bağlı olarak belirlenmektedir:
+
+\begin{equation}
+\omega=
+1,6\frac{v\sin(\alpha)}{d}
+\end{equation}
+
+Burada $d$, robot ile seçilen hedef nokta arasındaki uzaklığı ifade etmektedir. Büyük yön hatalarında robotun doğrusal hızı sıfırlanmakta ve öncelikle yönünü düzeltmesi sağlanmaktadır.
+
+\subsection{Hız sınırlandırma}
+
+Robotun ani hız değişimlerini önlemek amacıyla doğrusal ve açısal hızlarda ivme sınırlandırması uygulanmıştır.
+
+Doğrusal ivme sınırı 0,80 m/s$^2$, açısal ivme sınırı ise 2,50 rad/s$^2$ olarak belirlenmiştir. Ayrıca robotun ön kısmında LiDAR tarafından ölçülen mesafe kontrol edilerek engel çok yakın olduğunda doğrusal hız sıfırlanmaktadır.
+
+Hedefe yaklaşırken de doğrusal hız azaltılmaktadır. Robot hedefe 0,25 m'den daha yakın olduğunda hedefe ulaşma koşulu sağlanmaktadır.
+
+% ==================================================
+% 11. METODOLOJİ
+% ==================================================
+
+\section{Geliştirilen sistemin metodolojisi}
+
+Bu çalışmada geliştirilen sistem, çevre algılama, harita güncelleme, yol planlama, yol takibi ve çarpışma denetimi aşamalarından oluşmaktadır.
+
+Sistem MATLAB ortamında tek bir simülasyon döngüsü içerisinde çalışmaktadır. Her kontrol adımında önce dinamik engellerin konumları güncellenmekte, ardından LiDAR ölçümü alınarak robotun harita belleği yenilenmektedir.
+
+Güncel harita üzerinden mevcut yolun engellenip engellenmediği kontrol edilmektedir. Gerekli koşullar oluştuğunda RRT* algoritması tekrar çalıştırılmaktadır. Robot, geçerli bir yol bulunduğunda Pure Pursuit kontrolüyle hareket etmektedir.
+
+\subsection{Sistem iş akışı}
+
+Geliştirilen yöntemin genel çalışma sırası aşağıdaki gibidir:
+
+\begin{enumerate}
+    \item Simülasyon ortamı ve engeller oluşturulur.
+    \item Robotun başlangıç konumu ve hedef noktası belirlenir.
+    \item Sanal LiDAR ile ilk çevre taraması gerçekleştirilir.
+    \item İlk harita güncellemesi yapılır.
+    \item RRT* algoritmasıyla başlangıç yolu oluşturulur.
+    \item Yol kısaltma ve yumuşatma işlemleri uygulanır.
+    \item Pure Pursuit kontrolüyle robot hareket ettirilir.
+    \item Dinamik engellerin konumları güncellenir.
+    \item Yeni LiDAR ölçümleri alınarak harita yenilenir.
+    \item Robotun önündeki yol engel açısından kontrol edilir.
+    \item Engel algılanması durumunda yeniden planlama yapılır.
+    \item Robot hedefe ulaşana veya simülasyon sonlanana kadar işlem tekrarlanır.
+\end{enumerate}
+
+\subsection{Çarpışma kontrolü}
+
+Planlama aşamasında engeller şişirilerek robotun güvenli hareket etmesi amaçlanmaktadır. Buna ek olarak simülasyon sırasında robotun dairesel gövdesi gerçek doluluk haritasına karşı kontrol edilmektedir.
+
+Bu kontrolde robotun merkez konumu ve yarıçapı kullanılarak gövdenin kapladığı hücreler belirlenmektedir. Gövde alanında dolu hücre bulunması durumunda çarpışma algılanmakta ve simülasyon durdurulmaktadır.
+
+Bu kontrol, yalnızca planlama haritasına güvenmek yerine gerçek simülasyon ortamında robot gövdesinin engellerle çakışıp çakışmadığını denetlemektedir.
+
+% ==================================================
+% 12. SİMÜLASYON AYARLARI
+% ==================================================
+
+\section{Simülasyon ayarları}
+
+Geliştirilen algoritma MATLAB ortamında çalıştırılmıştır. Simülasyonda rastgele sayı üretecinin başlangıç değeri sabitlenerek aynı başlangıç koşullarında tekrarlanabilir sonuç elde edilmesi amaçlanmıştır.
+
+Simülasyon için kullanılan temel parametreler önceki bölümlerde verilmiştir. Aşağıdaki tabloda ise genel kontrol ve çalışma sınırları özetlenmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Genel simülasyon ve kontrol parametreleri}
+\label{tab:simulation}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Parametre} & \textbf{Değer} \\ \hline
+Zaman adımı & 0,1 s \\ \hline
+Maksimum simülasyon adımı & 6000 \\ \hline
+Maksimum doğrusal hız & 0,42 m/s \\ \hline
+Maksimum açısal hız & 1,20 rad/s \\ \hline
+Minimum bakış mesafesi & 0,80 m \\ \hline
+Maksimum bakış mesafesi & 1,20 m \\ \hline
+Hedef toleransı & 0,25 m \\ \hline
+Rastgele sayı başlangıç değeri & 3 \\ \hline
+\end{tabularx}
+\end{table}
+
+Simülasyon sırasında robotun konumu, izlediği yol, LiDAR ölçümleri, hız değerleri, yeniden planlama sayısı ve çarpışma durumu takip edilmektedir.
+
+% ==================================================
+% 13. SONUÇLAR
+% ==================================================
+
+\section{Elde edilen sonuçlar}
+
+MATLAB simülasyonu sonucunda robotun başlangıç konumundan hareket ederek belirlenen hedefe ulaştığı gözlemlenmiştir. Simülasyonun sonunda hedefe ulaşma durumu, toplam yol uzunluğu, simülasyon süresi, yeniden planlama sayısı ve çarpışma bilgisi raporlanmıştır.
+
+Simülasyon çıktısında elde edilen değerler aşağıdaki tabloda verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Simülasyon sonuçları}
+\label{tab:results}
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline
+\textbf{Performans ölçütü} & \textbf{Sonuç} \\ \hline
+Simülasyon durumu & Hedefe ulaşıldı \\ \hline
+Simülasyon süresi & 83,3 s \\ \hline
+Kat edilen toplam yol & 32,9 m \\ \hline
+Başlangıç-hedef doğrusal mesafesi & 22,6 m \\ \hline
+Yol / doğrusal mesafe oranı & 1,45 \\ \hline
+Yeniden planlama sayısı & 9 \\ \hline
+En küçük LiDAR tabanlı mesafe göstergesi & 0,27 m \\ \hline
+Çarpışma adımı & 0 \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Yol uzunluğunun değerlendirilmesi}
+
+Robotun başlangıç ve hedef konumları arasındaki doğrusal mesafe yaklaşık 22,6 m olarak hesaplanmıştır. Simülasyonda robotun kat ettiği toplam yol uzunluğu ise 32,9 m'dir.
+
+Yol uzunluğunun doğrusal mesafeye oranı aşağıdaki şekilde hesaplanmaktadır:
+
+\begin{equation}
+R_{\text{yol}}=
+\frac{L_{\text{gerçek}}}{L_{\text{doğrusal}}}
+\end{equation}
+
+\begin{equation}
+R_{\text{yol}}=
+\frac{32,9}{22,63}\approx 1,45
+\end{equation}
+
+Bu değer, robotun engellerden kaçınmak ve hedefe ulaşmak için doğrusal mesafeden daha uzun bir güzergâh izlediğini göstermektedir.
+
+\subsection{Yeniden planlama sonuçlarının değerlendirilmesi}
+
+Simülasyon sırasında robotun önündeki yolun engellenmesi veya kullanılamaz hâle gelmesi durumunda yeniden planlama mekanizması devreye girmiştir. Simülasyon çıktısında toplam 9 yeniden planlama işlemi raporlanmıştır.
+
+Bu durum, sistemin yalnızca başlangıçta bir yol oluşturmakla kalmadığını, hareket sırasında güncellenen çevre bilgisine göre yeni yollar da oluşturabildiğini göstermektedir.
+
+\subsection{Çarpışma kontrolünün değerlendirilmesi}
+
+Simülasyon çıktısında çarpışma adımı sıfır olarak raporlanmıştır. Bu sonuç, gerçekleştirilen simülasyon koşullarında robot gövdesi için tanımlanan çarpışma denetiminin herhangi bir çarpışma tespit etmediğini göstermektedir.
+
+En küçük LiDAR tabanlı mesafe göstergesi 0,27 m olarak raporlanmıştır. Bu değer, kodda LiDAR ölçümlerinin en küçüğünden robot yarıçapının çıkarılmasıyla hesaplanmaktadır. Dolayısıyla gerçek geometrik minimum engel açıklığı olarak değerlendirilmemelidir.
+
+% ==================================================
+% 14. TARTIŞMA
+% ==================================================
+
+\section{Sonuçların değerlendirilmesi ve tartışma}
+
+Elde edilen sonuçlar, LiDAR ile çevre algılama, RRT* yol planlama ve Pure Pursuit yol takibi yöntemlerinin aynı simülasyon sistemi içerisinde birlikte çalıştırılabildiğini göstermektedir.
+
+Robotun hedefe ulaşması ve simülasyon boyunca çarpışma adımının sıfır olması, tanımlanan senaryo açısından olumlu bir sonuçtur. Bununla birlikte robotun kat ettiği yolun doğrusal mesafeden uzun olması, ortamda bulunan engellerin ve yeniden planlama işlemlerinin hareket güzergâhını etkilediğini göstermektedir.
+
+Dokuz kez yeniden planlama yapılması, sistemin güncellenen harita bilgisine göre yeni yollar oluşturabildiğini göstermektedir. Bu sayı, sonradan algılanan statik engeller ile hareketli engellerin toplam etkisini içermekte olup iki neden ayrı ayrı kaydedilmemiştir.
+
+Bununla birlikte sonuçlar değerlendirilirken bazı sınırlamalar dikkate alınmalıdır. Öncelikle sistem gerçek sensör verileriyle değil, sanal LiDAR modeliyle test edilmiştir. Ayrıca bilinmeyen hücrelerin planlama sırasında boş kabul edilmesi, henüz algılanmamış engellerin bulunabileceği alanlarda risk oluşturabilir.
+
+Dinamik engellerin hareketleri belirli koridorlarla sınırlandırılmıştır. Sistem bu engellerin gelecekteki konumlarını tahmin etmemekte, güncel algılama verilerine göre yeniden planlama gerçekleştirmektedir.
+
+Bu nedenle elde edilen sonuçlar, geliştirilen yöntemin tanımlanan simülasyon senaryosundaki performansını göstermektedir. Farklı ortamlar, farklı engel yoğunlukları ve değişik hareket hızları kullanılarak daha kapsamlı testler yapılması gerekmektedir.
+
+% ==================================================
+% 15. SINIRLILIKLAR
+% ==================================================
+
+\section{Sistemin sınırlılıkları ve gelecek çalışmalar}
+
+Geliştirilen sistemin simülasyon ortamında başarılı sonuçlar vermesine rağmen bazı sınırlılıkları bulunmaktadır.
+
+\begin{itemize}
+    \item Çalışmada fiziksel LiDAR sensörü yerine sanal LiDAR modeli kullanılmıştır.
+    \item Robotun hareketi ideal diferansiyel sürüş kinematiği üzerinden modellenmiştir.
+    \item Bilinmeyen harita hücreleri planlama sırasında iyimser olarak boş kabul edilmektedir.
+    \item Dinamik engellerin hareketleri belirli sınırlar ve koridorlar içerisinde tanımlanmıştır.
+    \item Dinamik engellerin gelecekteki konumlarını tahmin eden bir algoritma kullanılmamıştır.
+    \item Sonuçlar tek bir tanımlı simülasyon senaryosuna dayanmaktadır.
+\end{itemize}
+
+Gelecek çalışmalarda sistemin gerçek bir mobil robot üzerinde denenmesi, fiziksel LiDAR verilerinin kullanılması ve farklı çevre koşullarında test edilmesi planlanabilir. Ayrıca dinamik engellerin hareketlerini tahmin eden yöntemler sisteme eklenebilir.
+
+Farklı yol planlama algoritmalarının aynı ortam ve başlangıç koşulları altında karşılaştırılması da sistemin performansını daha kapsamlı değerlendirmek açısından yararlı olacaktır.
+
+% ==================================================
+% 16. SONUÇ
+% ==================================================
+
+\section{Sonuç}
+
+Bu çalışmada, iki tekerlekli diferansiyel sürüşlü mobil robotun statik ve dinamik engeller içeren bilinmeyen bir ortamda hedefe ulaşabilmesi amacıyla LiDAR destekli RRT* tabanlı yol planlama sistemi geliştirilmiştir.
+
+MATLAB ortamında oluşturulan simülasyonda robotun çevresini 360 derecelik sanal LiDAR ile algılaması, elde edilen ölçümlerle harita belleğini güncellemesi ve RRT* algoritmasıyla yol oluşturması sağlanmıştır. Oluşturulan yol üzerinde kısaltma ve yumuşatma işlemleri uygulanmış, robotun yolu takip etmesi için Pure Pursuit kontrol yaklaşımı kullanılmıştır.
+
+Dinamik engellerin robotun önündeki güzergâhı etkilemesi durumunda yeniden planlama mekanizması çalıştırılmıştır. Ayrıca robotun doğrusal ve açısal hızları sınırlandırılmış ve gerçek simülasyon haritası üzerinden gövde çarpışma denetimi gerçekleştirilmiştir.
+
+Simülasyon sonuçlarında robotun hedefe ulaştığı, 83,3 saniyelik simülasyon süresinde 32,9 m yol katettiği ve 9 kez yeniden planlama yaptığı görülmüştür. Çarpışma adımının sıfır olması, tanımlanan senaryoda robotun çarpışma tespit edilmeden hedefe ulaşabildiğini göstermektedir.
+
+Sonuç olarak, LiDAR tabanlı çevre algılama, RRT* yol planlama ve Pure Pursuit yol takibi yöntemlerinin bir arada kullanılmasıyla dinamik engeller içeren simülasyon ortamında çalışan bir mobil robot navigasyon sistemi oluşturulmuştur.
+
+
+% ==================================================
+% 17. GITHUB
+% ==================================================
+
+\section[GitHub deposu ve proje dosyaları]{\NoCaseChange{GITHUB} deposu ve proje dosyaları}
+
+Proje kapsamında geliştirilen MATLAB kodu ve ilgili dosyalar GitHub üzerinde paylaşılmıştır. Çalışmanın kaynak koduna aşağıdaki bağlantıdan erişilebilir.
+
+\noindent
+\textbf{GitHub proje bağlantısı:}
+
+\begin{center}
+\url{https://github.com/onurbursa3-beep/lidar-rrtstar-mobil-robot}
+\end{center}
+
+% ==================================================
+% 18. SİMÜLASYON GÖRSELLERİ
+% ==================================================
+
+\clearpage % 18. bölüm yeni sayfadan başlasın
+\section{Simülasyon görselleri}
+
+Bu bölümde MATLAB ortamında elde edilen simülasyon görüntülerine yer verilmiştir. Görseller, robotun çevre algılama, yol planlama, engellerden kaçınma ve hedefe ulaşma davranışını göstermektedir.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{matlab_sonuc.png}{
+    \includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{matlab_sonuc.png}
+}{
+    \fbox{
+    \parbox[c][6cm][c]{0.85\textwidth}{
+    \centering
+    MATLAB simülasyon ekran görüntüsü\\[0.3cm]
+    \texttt{matlab\_sonuc.png} dosyasını Overleaf projesine yükleyiniz.
+    }
+    }
+}
+\caption{LiDAR destekli RRT* mobil robot simülasyonu}
+\label{fig:simulation}
+\end{figure}
+
+% ==================================================
+% KAYNAKÇA - IEEE
+% ==================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{orthey2024}
+A. Orthey, C. Chamzas, and L. E. Kavraki,
+``Sampling-based motion planning: A comparative review,''
+\textit{Annual Review of Control, Robotics, and Autonomous Systems},
+vol. 7, pp. 285--310, 2024,
+doi: 10.1146/annurev-control-061623-094742.
+
+\bibitem{liu2023}
+L. Liu, X. Wang, X. Yang, H. Liu, J. Li, and P. Wang,
+``Path planning techniques for mobile robots: Review and prospect,''
+\textit{Expert Systems with Applications},
+vol. 227, Art. no. 120254, 2023,
+doi: 10.1016/j.eswa.2023.120254.
+
+\bibitem{tang2025}
+Y. Tang, M. A. Zakaria, and M. Younas,
+``Path planning trends for autonomous mobile robot navigation: A review,''
+\textit{Sensors},
+vol. 25, no. 4, Art. no. 1206, 2025,
+doi: 10.3390/s25041206.
+
+\bibitem{borkar2023}
+K. K. Borkar, T. Aljrees, S. K. Pandey, A. Kumar, M. K. Singh, A. Sinha, K. U. Singh, and V. Sharma,
+``Stability analysis and navigational techniques of wheeled mobile robot: A review,''
+\textit{Processes},
+vol. 11, no. 12, Art. no. 3302, 2023,
+doi: 10.3390/pr11123302.
+
+\bibitem{hung2023}
+N. Hung, F. Rego, J. Quintas, J. Cruz, M. Jacinto, D. Souto, A. Potes, L. Sebastiao, and A. Pascoal,
+``A review of path following control strategies for autonomous robotic vehicles: Theory, simulations, and experiments,''
+\textit{Journal of Field Robotics},
+vol. 40, no. 3, pp. 747--779, 2023,
+doi: 10.1002/rob.22142.
+
+\end{thebibliography}
+
+\end{document}
